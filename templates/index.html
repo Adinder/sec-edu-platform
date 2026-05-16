@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="row align-items-center mb-5" style="min-height: 60vh;">
+    <div class="col-lg-7">
+        <!-- 小标签 -->
+        <div class="mb-3" style="font-family: var(--mono); font-size: 1rem; color: var(--accent-green); letter-spacing: 0.12em;">
+            ▶ INFORMATION SECURITY EDUCATION PLATFORM v2.0
+        </div>
+        <h1 class="mb-3 hero-title">信息安全<br><span style="color: var(--accent-blue); text-shadow: 0 0 30px rgba(0,212,255,0.5);">教育平台</span></h1>
+        <p class="hero-subtitle mb-4">
+            面向师生的一站式信息安全学习与练测平台，从基础概念到典型攻击案例，<br>
+            帮助你系统提升安全意识与防护能力。
+        </p>
+        <div class="d-flex flex-wrap gap-3 mb-4">
+            <a href="{{ url_for('knowledge') }}" class="btn btn-primary">
+                &gt; 立即开始学习
+            </a>
+            {% if not current_user %}
+                <a href="{{ url_for('register') }}" class="btn btn-primary">注册账号</a>
+            {% else %}
+                <a href="{{ url_for('resources') }}" class="btn btn-primary">浏览资料</a>
+            {% endif %}
+        </div>
+        <!-- 统计数字 -->
+        <div class="row" style="max-width: 400px;">
+            <div class="col-4 text-center">
+                <div style="font-family: var(--mono); font-size: 1.8rem; color: var(--accent-blue); text-shadow: 0 0 16px rgba(0,212,255,0.5);">{{ total_units }}</div>
+                <div style="font-size: 1rem; color: var(--text-muted); letter-spacing: 0.06em;">知识章节</div>
+            </div>
+            <div class="col-4 text-center">
+                <div style="font-family: var(--mono); font-size: 1.8rem; color: var(--accent-green); text-shadow: 0 0 16px rgba(0,255,157,0.5);">3</div>
+                <div style="font-size: 1rem; color: var(--text-muted); letter-spacing: 0.06em;">用户角色</div>
+            </div>
+            <div class="col-4 text-center">
+                <div style="font-family: var(--mono); font-size: 1.8rem; color: #ffaa00; text-shadow: 0 0 16px rgba(255,170,0,0.5);">AI</div>
+                <div style="font-size: 1rem; color: var(--text-muted); letter-spacing: 0.06em;">智能助手</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5 mt-4 mt-lg-0">
+        <div class="card">
+            <div class="card-body">
+                <div class="card-title mb-3">// 学习进度概览</div>
+                {% if current_user %}
+                    <div style="font-size: 1rem; color: var(--text-muted); margin-bottom: 8px;">
+                        整体完成度 <span style="color: var(--accent-blue); font-family: var(--mono);">{{ progress_percent }}%</span>
+                    </div>
+                    <div class="progress mb-3" style="height: 8px;">
+                        <div class="progress-bar" role="progressbar"
+                             style="width: {{ progress_percent }}%;"
+                             aria-valuenow="{{ progress_percent }}" aria-valuemin="0" aria-valuemax="100">
+                        </div>
+                    </div>
+                    <div style="font-size: 1rem; color: var(--text-muted); font-family: var(--mono);">
+                        已完成 {{ progress_percent }}% · 共 {{ total_units }} 章
+                    </div>
+                    <hr style="border-color: var(--border-color); margin: 1rem 0;">
+                    <a href="{{ url_for('knowledge') }}" class="btn btn-primary btn-sm w-100">继续学习</a>
+                {% else %}
+                    <p style="font-size: 1rem; color: var(--text-muted); margin-bottom: 1rem;">
+                        登录后可实时查看个人学习进度与完成情况统计。
+                    </p>
+                    <a href="{{ url_for('login') }}" class="btn btn-primary w-100 mb-2">&gt; 登录</a>
+                    <a href="{{ url_for('register') }}" class="btn btn-outline-secondary w-100">还没有账号？注册</a>
+                    <hr style="border-color: var(--border-color); margin: 1rem 0;">
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 功能卡片 -->
+<div style="font-family: var(--mono); font-size: 0.75rem; color: var(--text-muted); letter-spacing: 0.1em; margin-bottom: 1rem;">
+    ── CORE MODULES ──────────────────────────
+</div>
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <div style="font-size: 1.6rem; margin-bottom: 0.5rem;">🔐</div>
+                <div class="card-title">模块化知识体系</div>
+                <p style="font-size: 0.82rem; color: var(--text-muted); margin: 0;">
+                    按信息安全基础、常见攻击与防护、密码学等模块划分，循序渐进构建安全知识树。
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <div style="font-size: 1.6rem; margin-bottom: 0.5rem;">📊</div>
+                <div class="card-title">可视化学习进度</div>
+                <p style="font-size: 0.82rem; color: var(--text-muted); margin: 0;">
+                    每完成一个知识点即可标记，实时汇总完成比例，帮助合理规划学习节奏。
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <div style="font-size: 1.6rem; margin-bottom: 0.5rem;">🤖</div>
+                <div class="card-title">AI 学习助手</div>
+                <p style="font-size: 0.82rem; color: var(--text-muted); margin: 0;">
+                    接入 DeepSeek 大模型，随时解答信息安全疑问，支持多轮对话。
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

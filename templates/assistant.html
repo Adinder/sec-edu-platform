@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card" style="height: 78vh; display: flex; flex-direction: column;">
+            <div class="card-body d-flex flex-column" style="height: 100%; padding: 1.2rem;">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <div class="card-title mb-0">// AI 学习助手</div>
+                        <div style="font-size: 1rem; color: var(--text-muted); font-family: var(--mono);">基于DeepSeek的信息安全专项问答</div>
+                    </div>
+                    <form method="post">
+                        <input type="hidden" name="action" value="clear">
+                        <button type="submit" class="btn btn-outline-secondary btn-sm" onclick="return confirm('确认清空当前会话历史？');">清空历史</button>
+                    </form>
+                </div>
+
+                <div id="chat-box" class="flex-grow-1 overflow-auto mb-3"
+                     style="background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 6px; padding: 1rem;">
+                    {% if messages %}
+                        {% for m in messages %}
+                        <div class="mb-3">
+                            {% if m.role == 'user' %}
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span style="font-family:var(--mono);font-size:1rem;color:var(--accent-blue);">&gt; YOU</span>
+                                    {% if m.time %}<span style="font-family:var(--mono);font-size:0.68rem;color:var(--text-muted);">{{ m.time }}</span>{% endif %}
+                                </div>
+                                <div style="background:rgba(0,212,255,0.08);border:1px solid rgba(0,212,255,0.2);border-radius:4px;padding:0.6rem 0.8rem;font-size:0.85rem;">{{ m.content }}</div>
+                            {% else %}
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span style="font-family:var(--mono);font-size:0.72rem;color:var(--accent-green);">&gt; AI_ASSISTANT</span>
+                                    {% if m.time %}<span style="font-family:var(--mono);font-size:0.68rem;color:var(--text-muted);">{{ m.time }}</span>{% endif %}
+                                </div>
+                                <div style="background:rgba(0,255,157,0.05);border:1px solid rgba(0,255,157,0.15);border-radius:4px;padding:0.6rem 0.8rem;font-size:0.85rem;white-space:pre-wrap;color:var(--text-muted);">{{ m.content }}</div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div id="empty-hint" style="font-family:var(--mono);font-size:1rem;color:var(--text-muted);text-align:center;margin-top:2rem;">
+                            // 还没有对话<br><span style="opacity:0.5;">例如："请用简单例子解释 SQL 注入攻击？"</span>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <div class="mb-2">
+                        <textarea id="question-input" class="form-control" rows="3"
+                                  placeholder="// 输入你的信息安全问题……  (Ctrl+Enter 发送)" maxlength="1000"></textarea>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span style="font-family:var(--mono);font-size:1rem;color:var(--text-muted);">// 请勿输入真实密码、身份证号等敏感信息</span>
+                        <button id="send-btn" class="btn btn-success btn-sm" onclick="sendMessage()">&gt; 发送</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+window.addEventListener('load', () => scrollToBottom());
+document.getElementById('question-input').addEventListener('keydown', function(e) {
+    if (e.ctrlKey && e.key === 'Enter') sendMessage();
+});
+function scrollToBottom() { const b = document.getElementById('chat-box'); b.scrollTop = b.scrollHeight; }
+async function sendMessage() {
+    const input = document.getElementById('question-input');
+    const sendBtn = document.getElementById('send-btn');
+    const chatBox = document.getElementById('chat-box');
+    const question = input.value.trim();
+    if (!question) return;
+    const hint = document.getElementById('empty-hint');
+    if (hint) hint.remove();
+    const now = new Date().toLocaleString('zh-CN',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).replace(/\//g,'-');
+    chatBox.insertAdjacentHTML('beforeend',`<div class="mb-3"><div class="d-flex justify-content-between mb-1"><span style="font-family:var(--mono);font-size:0.72rem;color:var(--accent-blue);">&gt; YOU</span><span style="font-family:var(--mono);font-size:0.68rem;color:var(--text-muted);">${now}</span></div><div style="background:rgba(0,212,255,0.08);border:1px solid rgba(0,212,255,0.2);border-radius:4px;padding:0.6rem 0.8rem;font-size:0.85rem;">${escapeHtml(question)}</div></div>`);
+    const rid = 'reply-' + Date.now();
+    chatBox.insertAdjacentHTML('beforeend',`<div class="mb-3" id="wrap-${rid}"><div class="d-flex justify-content-between mb-1"><span style="font-family:var(--mono);font-size:0.72rem;color:var(--accent-green);">&gt; AI_ASSISTANT</span><span style="font-family:var(--mono);font-size:0.68rem;color:var(--text-muted);" id="time-${rid}"></span></div><div id="${rid}" style="background:rgba(0,255,157,0.05);border:1px solid rgba(0,255,157,0.15);border-radius:4px;padding:0.6rem 0.8rem;font-size:0.85rem;white-space:pre-wrap;color:var(--text-muted);"><span style="color:var(--accent-green);font-family:var(--mono);">█</span></div></div>`);
+    scrollToBottom();
+    input.value = ''; input.disabled = true; sendBtn.disabled = true; sendBtn.textContent = '等待中…';
+    try {
+        const resp = await fetch('/assistant/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question})});
+        const data = await resp.json();
+        const replyEl = document.getElementById(rid);
+        const timeEl = document.getElementById('time-'+rid);
+        if (data.error) { replyEl.textContent = '错误：' + data.error; }
+        else { timeEl.textContent = data.time || now; await typeWriter(replyEl, data.reply); }
+    } catch(err) { document.getElementById(rid).textContent = '请求失败，请检查网络或服务器配置。'; }
+    finally { input.disabled=false; sendBtn.disabled=false; sendBtn.textContent='> 发送'; input.focus(); scrollToBottom(); }
+}
+function typeWriter(el, text) {
+    return new Promise(resolve => {
+        el.textContent = ''; let i = 0;
+        const delay = text.length > 300 ? 8 : 18;
+        function tick() { if (i < text.length) { el.textContent += text[i++]; scrollToBottom(); setTimeout(tick, delay); } else resolve(); }
+        tick();
+    });
+}
+function escapeHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+</script>
+{% endblock %}

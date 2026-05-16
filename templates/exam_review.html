@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="mb-4">{{ exam.title }} · 解析回顾</h2>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body py-4">
+                <div style="font-family: var(--mono); font-size: 2.5rem; color: var(--accent-blue); text-shadow: 0 0 20px rgba(0,212,255,0.5);">{{ score }}/{{ total }}</div>
+                <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.4rem;">得分</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body py-4">
+                <div style="font-family: var(--mono); font-size: 2.5rem; color: var(--accent-green); text-shadow: 0 0 20px rgba(0,255,157,0.5);">{{ (score * 100 // total) if total else 0 }}%</div>
+                <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.4rem;">正确率</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body py-4">
+                <div style="font-family: var(--mono); font-size: 1rem; color: var(--text-muted);">{{ submitted_at.strftime('%Y-%m-%d %H:%M') if submitted_at else '—' }}</div>
+                <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.4rem;">作答时间</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="d-flex align-items-center gap-3 mb-3">
+    <div style="font-family: var(--mono); font-size: 0.72rem; color: var(--text-muted); letter-spacing: 0.08em;">
+        // 逐题解析（只读，该试卷已完成）
+    </div>
+    <a href="{{ url_for('exams') }}" class="btn btn-sm btn-outline-secondary ms-auto">返回试卷列表</a>
+</div>
+
+{% for item in questions %}
+{% set q = item.obj %}
+<div class="card mb-3">
+    <div class="card-body">
+        <div style="font-family: var(--mono); font-size: 0.7rem; color: var(--text-muted); margin-bottom: 0.4rem;">Q{{ loop.index }}</div>
+        <p style="font-size: 0.9rem; margin-bottom: 0.75rem;">{{ q.stem }}</p>
+
+        {# 渲染各选项，高亮用户答案与正确答案 #}
+        <div style="font-size: 0.85rem; margin-bottom: 0.75rem;">
+            {% for opt in item.options %}
+                {% set is_user    = (item.user_option == opt.letter) %}
+                {% set is_correct = (q.correct_option == opt.letter) %}
+                <div class="mb-1" style="
+                    font-family: var(--mono);
+                    padding: 4px 8px;
+                    border-radius: 4px;
+                    {% if is_correct %}
+                        background: rgba(0,255,157,0.08);
+                        border-left: 3px solid #00ff9d;
+                    {% elif is_user and not item.is_correct %}
+                        background: rgba(255,68,102,0.08);
+                        border-left: 3px solid #ff4466;
+                    {% else %}
+                        border-left: 3px solid transparent;
+                    {% endif %}
+                ">
+                    <span style="color: var(--accent-blue);">{{ opt.letter }}.</span>
+                    <span style="
+                        {% if is_correct %}color: #00ff9d;
+                        {% elif is_user and not item.is_correct %}color: #ff4466;
+                        {% else %}color: var(--text-primary);{% endif %}
+                    ">{{ opt.text }}</span>
+
+                    {% if is_correct %}
+                        <span style="color: #00ff9d; font-size: 0.72rem; margin-left: 6px;">✔ 正确答案</span>
+                    {% endif %}
+                    {% if is_user and not item.is_correct %}
+                        <span style="color: #ff4466; font-size: 0.72rem; margin-left: 6px;">✘ 你的选择</span>
+                    {% endif %}
+                    {% if is_user and item.is_correct %}
+                        <span style="color: #00ff9d; font-size: 0.72rem; margin-left: 6px;">✔ 你的选择</span>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+
+        {# 未作答提示 #}
+        {% if not item.user_option %}
+        <div style="font-family: var(--mono); font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.5rem;">
+            <span style="color: #ff4466;">— 未作答</span>
+            <span style="margin-left: 8px; color: var(--text-muted);">正确答案：</span>
+            <span style="color: #00ff9d;">{{ q.correct_option }}</span>
+        </div>
+        {% endif %}
+
+        {# 解析 #}
+        {% if q.explanation %}
+        <div style="margin-top: 0.6rem; font-size: 0.8rem; color: var(--text-muted); border-left: 2px solid var(--border-color); padding-left: 0.6rem;">
+            {{ q.explanation }}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endfor %}
+
+<div class="text-center mt-2 mb-4">
+    <a href="{{ url_for('exams') }}" class="btn btn-primary">&gt; 返回试卷列表</a>
+</div>
+{% endblock %}

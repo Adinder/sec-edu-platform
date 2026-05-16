@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>留言区</h2>
+    <span style="font-family: var(--mono); font-size: 0.72rem; color: var(--text-muted);">// 师生互动交流</span>
+</div>
+
+<!-- 发表留言 -->
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="card-title mb-3">// 发表留言</div>
+        <form method="post" action="{{ url_for('messages') }}">
+            <input type="hidden" name="parent_id" value="">
+            <div class="mb-2">
+                <textarea class="form-control" name="content" rows="3"
+                          placeholder="输入留言内容（最多 500 字）……" required maxlength="500"></textarea>
+            </div>
+            <div class="d-flex justify-content-between align-items-center">
+                <span style="font-size: 0.75rem; color: var(--text-muted); font-family: var(--mono);">// 请文明留言</span>
+                <button type="submit" class="btn btn-primary btn-sm">&gt; 发布</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if msg_list %}
+    {% for msg in msg_list %}
+    <div class="card mb-3" id="msg-{{ msg.id }}">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <div class="d-flex align-items-center gap-2">
+                    <span style="font-family: var(--mono); font-size: 0.88rem; color: var(--text-primary);">{{ msg.author.name or msg.author.username }}</span>
+                    {% if msg.author.role == 'teacher' %}<span class="badge bg-warning">teacher</span>
+                    {% elif msg.author.role == 'admin' %}<span class="badge bg-danger">admin</span>
+                    {% else %}<span class="badge bg-secondary">student</span>{% endif %}
+                    <span style="font-family: var(--mono); font-size: 0.72rem; color: var(--text-muted);">{{ msg.created_at.strftime('%Y-%m-%d %H:%M') if msg.created_at else '' }}</span>
+                </div>
+                <div class="d-flex gap-1">
+                    <button class="btn btn-outline-secondary btn-sm" onclick="toggleReply({{ msg.id }})">&gt; 回复</button>
+                    {% if current_user and (current_user.id == msg.user_id or current_user.role in ['teacher', 'admin']) %}
+                    <form method="post" action="{{ url_for('delete_message', msg_id=msg.id) }}" class="d-inline" onsubmit="return confirm('确认删除该留言？');">
+                        <button type="submit" class="btn btn-outline-danger btn-sm">删除</button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+
+            <p style="font-size: 0.88rem; color: var(--text-muted); white-space: pre-line; margin-bottom: 0.75rem;">{{ msg.content }}</p>
+
+            {% if msg.replies %}
+            <div style="margin-left: 1rem; padding-left: 1rem; border-left: 2px solid var(--border-color);">
+                {% for reply in msg.replies %}
+                <div class="mb-2" id="msg-{{ reply.id }}">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <div class="d-flex align-items-center gap-2">
+                            <span style="font-family: var(--mono); font-size: 0.8rem; color: var(--text-primary);">{{ reply.author.name or reply.author.username }}</span>
+                            {% if reply.author.role == 'teacher' %}<span class="badge bg-warning" style="font-size:0.62rem;">teacher</span>
+                            {% elif reply.author.role == 'admin' %}<span class="badge bg-danger" style="font-size:0.62rem;">admin</span>
+                            {% else %}<span class="badge bg-secondary" style="font-size:0.62rem;">student</span>{% endif %}
+                            <span style="font-family: var(--mono); font-size: 0.68rem; color: var(--text-muted);">{{ reply.created_at.strftime('%Y-%m-%d %H:%M') if reply.created_at else '' }}</span>
+                        </div>
+                        {% if current_user and (current_user.id == reply.user_id or current_user.role in ['teacher', 'admin']) %}
+                        <form method="post" action="{{ url_for('delete_message', msg_id=reply.id) }}" class="d-inline" onsubmit="return confirm('确认删除？');">
+                            <button type="submit" class="btn btn-outline-danger btn-sm">删除</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                    <p style="font-size: 0.82rem; color: var(--text-muted); white-space: pre-line; margin: 0;">{{ reply.content }}</p>
+                </div>
+                {% if not loop.last %}<hr style="border-color: var(--border-color); margin: 0.5rem 0; opacity: 0.3;">{% endif %}
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <div id="reply-form-{{ msg.id }}" class="mt-3" style="display:none;">
+                <form method="post" action="{{ url_for('messages') }}">
+                    <input type="hidden" name="parent_id" value="{{ msg.id }}">
+                    <div class="mb-2">
+                        <textarea class="form-control form-control-sm" name="content" rows="2"
+                                  placeholder="回复 {{ msg.author.name or msg.author.username }}……" required maxlength="500"></textarea>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary btn-sm">&gt; 发送</button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="toggleReply({{ msg.id }})">取消</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="card">
+        <div class="card-body text-center py-5">
+            <div style="font-family: var(--mono); font-size: 0.85rem; color: var(--text-muted);">// 暂无留言，成为第一个留言的人吧</div>
+        </div>
+    </div>
+{% endif %}
+
+<script>
+function toggleReply(msgId) {
+    const form = document.getElementById('reply-form-' + msgId);
+    form.style.display = form.style.display === 'none' ? 'block' : 'none';
+    if (form.style.display === 'block') form.querySelector('textarea').focus();
+}
+</script>
+{% endblock %}

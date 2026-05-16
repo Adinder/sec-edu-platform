@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="mb-4">{{ exam.title }} · 测试结果</h2>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body py-4">
+                <div style="font-family: var(--mono); font-size: 2.5rem; color: var(--accent-blue); text-shadow: 0 0 20px rgba(0,212,255,0.5);">{{ score }}/{{ total }}</div>
+                <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.4rem;">得分</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body py-4">
+                <div style="font-family: var(--mono); font-size: 2.5rem; color: var(--accent-green); text-shadow: 0 0 20px rgba(0,255,157,0.5);">{{ (score * 100 // total) if total else 0 }}%</div>
+                <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.4rem;">正确率</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 d-flex align-items-center">
+        <a href="{{ url_for('exams') }}" class="btn btn-primary w-100">&gt; 返回试卷列表</a>
+    </div>
+</div>
+
+<div style="font-family: var(--mono); font-size: 0.72rem; color: var(--text-muted); letter-spacing: 0.08em; margin-bottom: 1rem;">
+    // 逐题解析
+</div>
+
+{% for q, user_opt, is_correct in answers %}
+<div class="card mb-3">
+    <div class="card-body">
+        <div style="font-family: var(--mono); font-size: 0.7rem; color: var(--text-muted); margin-bottom: 0.4rem;">Q{{ loop.index }}</div>
+        <p style="font-size: 0.9rem; margin-bottom: 0.75rem;">{{ q.stem }}</p>
+        <div style="font-family: var(--mono); font-size: 0.82rem;">
+            <span style="color: var(--text-muted);">你的答案：</span>
+            {% if user_opt %}
+                <span style="color: {{ '#00ff9d' if is_correct else '#ff4466' }}; font-weight: bold;">{{ user_opt }}</span>
+                <span style="color: {{ '#00ff9d' if is_correct else '#ff4466' }}; margin-left: 6px;">{{ '✔ 正确' if is_correct else '✘ 错误' }}</span>
+            {% else %}
+                <span style="color: var(--text-muted);">未作答</span>
+            {% endif %}
+            <span style="color: var(--text-muted); margin-left: 12px;">正确答案：</span>
+            <span style="color: var(--accent-green);">{{ q.correct_option }}</span>
+        </div>
+        {% if q.explanation %}
+        <div style="margin-top: 0.6rem; font-size: 0.8rem; color: var(--text-muted); border-left: 2px solid var(--border-color); padding-left: 0.6rem;">
+            {{ q.explanation }}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endfor %}
+{% endblock %}

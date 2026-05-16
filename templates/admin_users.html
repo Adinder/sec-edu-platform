@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2 class="mb-4">用户管理</h2>
+
+        <!-- 新增用户 -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="card-title mb-3">// 新增用户</div>
+                <form class="row g-3" method="post" action="{{ url_for('admin_add_user') }}">
+                    <div class="col-md-3">
+                        <label class="form-label">用户名</label>
+                        <input type="text" class="form-control" name="username" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">姓名</label>
+                        <input type="text" class="form-control" name="name">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">角色</label>
+                        <select class="form-select" name="role">
+                            <option value="student">student</option>
+                            <option value="teacher">teacher</option>
+                            <option value="admin">admin</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">初始密码（留空默认 123456）</label>
+                        <input type="text" class="form-control" name="password">
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary btn-sm">&gt; 创建用户</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div style="font-family: var(--mono); font-size: 0.72rem; color: var(--text-muted); letter-spacing: 0.08em; margin-bottom: 0.75rem;">
+            // 用户列表
+        </div>
+
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>用户名</th>
+                    <th>姓名</th>
+                    <th>角色</th>
+                    <th>状态</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td style="font-family: var(--mono); color: var(--text-muted);">{{ u.id }}</td>
+                    <td style="font-family: var(--mono); color: var(--accent-blue);">{{ u.username }}</td>
+                    <td>{{ u.name }}</td>
+                    <td>
+                        {% if u.role == 'admin' %}
+                            <span class="badge bg-danger">admin</span>
+                        {% elif u.role == 'teacher' %}
+                            <span class="badge bg-warning">teacher</span>
+                        {% else %}
+                            <span class="badge bg-secondary">student</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if u.status == 'active' %}
+                            <span class="badge bg-success">active</span>
+                        {% else %}
+                            <span class="badge" style="background:rgba(255,255,255,0.08)!important;color:var(--text-muted)!important;border:1px solid var(--border-color);">disabled</span>
+                        {% endif %}
+                    </td>
+                    <td style="white-space: nowrap;">
+                        <!-- 修改角色 -->
+                        <form method="post" action="{{ url_for('admin_change_role', user_id=u.id) }}" class="d-inline">
+                            <select name="role" class="form-select form-select-sm d-inline-block" style="width: auto; display: inline-block !important;">
+                                <option value="student" {% if u.role == 'student' %}selected{% endif %}>student</option>
+                                <option value="teacher" {% if u.role == 'teacher' %}selected{% endif %}>teacher</option>
+                                <option value="admin" {% if u.role == 'admin' %}selected{% endif %}>admin</option>
+                            </select>
+                            <button type="submit" class="btn btn-sm btn-outline-primary">改角色</button>
+                        </form>
+
+                        <!-- 启用/禁用 -->
+                        <form method="post" action="{{ url_for('admin_toggle_user', user_id=u.id) }}" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-outline-warning">
+                                {% if u.status == 'active' %}禁用{% else %}启用{% endif %}
+                            </button>
+                        </form>
+
+                        <!-- 重置密码 -->
+                        <form method="post" action="{{ url_for('admin_reset_password', user_id=u.id) }}" class="d-inline"
+                              onsubmit="return confirm('确认将用户 {{ u.username }} 的密码重置为 123456？');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">重置密码</button>
+                        </form>
+
+                        <!-- 新增：删除用户 -->
+                        <form method="post" action="{{ url_for('admin_delete_user', user_id=u.id) }}" class="d-inline"
+                              onsubmit="return confirm('⚠️ 确定要永久删除用户 「{{ u.username }}」 吗？\n\n此操作不可恢复！');">
+                            <button type="submit" class="btn btn-sm btn-danger">删除</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

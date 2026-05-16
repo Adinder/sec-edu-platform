@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-5 col-lg-4">
+        <div class="text-center mb-4">
+            <div style="font-family: var(--mono); font-size: 0.75rem; color: var(--accent-green); letter-spacing: 0.1em;">
+                ▶ NEW ACCOUNT
+            </div>
+            <h2 class="mt-2" style="border: none; padding: 0;">学生注册</h2>
+        </div>
+        <div class="card">
+            <div class="card-body p-4">
+                <div style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 1.2rem; font-family: var(--mono);">
+                    // 注册后默认角色为 <span class="badge bg-secondary">student</span>，如需升级请联系管理员
+                </div>
+                <form method="post">
+                    <div class="mb-3">
+                        <label class="form-label">// 用户名</label>
+                        <input type="text" class="form-control" name="username" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">// 姓名（可选）</label>
+                        <input type="text" class="form-control" name="name">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">// 密码</label>
+                        <div style="position: relative;">
+                            <input type="password" class="form-control" name="password" id="pwd" required minlength="8"
+                                   style="padding-right: 60px;">
+                            <span onclick="togglePwd('pwd', this)"
+                                  style="position:absolute; right:12px; top:50%; transform:translateY(-50%);
+                                         cursor:pointer; color:var(--text-muted); font-family:var(--mono);
+                                         font-size:0.72rem; letter-spacing:0.04em; user-select:none;">
+                                SHOW
+                            </span>
+                        </div>
+                        <!-- 密码规则实时提示 -->
+                        <div style="font-size: 0.72rem; font-family: var(--mono); margin-top: 8px; line-height: 2;">
+                            <div id="rule-len"     style="color: var(--text-muted);">○ 长度至少 8 位</div>
+                            <div id="rule-upper"   style="color: var(--text-muted);">○ 包含大写字母</div>
+                            <div id="rule-lower"   style="color: var(--text-muted);">○ 包含小写字母</div>
+                            <div id="rule-digit"   style="color: var(--text-muted);">○ 包含数字</div>
+                            <div id="rule-special" style="color: var(--text-muted);">○ 包含特殊字符 !@#$%^&*</div>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label">// 确认密码</label>
+                        <div style="position: relative;">
+                            <input type="password" class="form-control" name="confirm" id="pwd2" required minlength="8"
+                                   style="padding-right: 60px;">
+                            <span onclick="togglePwd('pwd2', this)"
+                                  style="position:absolute; right:12px; top:50%; transform:translateY(-50%);
+                                         cursor:pointer; color:var(--text-muted); font-family:var(--mono);
+                                         font-size:0.72rem; letter-spacing:0.04em; user-select:none;">
+                                SHOW
+                            </span>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 mb-3">&gt; 注册</button>
+                    <div class="text-center" style="font-size: 0.8rem; color: var(--text-muted);">
+                        已有账号？<a href="{{ url_for('login') }}">去登录</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function togglePwd(id, btn) {
+    const input = document.getElementById(id);
+    if (input.type === 'password') {
+        input.type = 'text';
+        btn.textContent = 'HIDE';
+        btn.style.color = 'var(--accent-blue)';
+    } else {
+        input.type = 'password';
+        btn.textContent = 'SHOW';
+        btn.style.color = 'var(--text-muted)';
+    }
+}
+
+document.getElementById('pwd').addEventListener('input', function() {
+    const val = this.value;
+
+    function check(id, passed) {
+        const el = document.getElementById(id);
+        el.textContent = (passed ? '✔ ' : '○ ') + el.textContent.slice(2);
+        el.style.color = passed ? 'var(--accent-green)' : 'var(--text-muted)';
+    }
+
+    check('rule-len',     val.length >= 8);
+    check('rule-upper',   /[A-Z]/.test(val));
+    check('rule-lower',   /[a-z]/.test(val));
+    check('rule-digit',   /\d/.test(val));
+    check('rule-special', /[!@#$%^&*(),.?":{}|<>]/.test(val));
+});
+</script>
+{% endblock %}

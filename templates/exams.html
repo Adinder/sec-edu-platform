@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="mb-4">在线测试</h2>
+<div style="font-family: var(--mono); font-size: 1rem; color: var(--text-muted); margin-bottom: 1.2rem;">
+    // 根据所学内容参加在线测验，检验自己的掌握情况
+</div>
+
+<table class="table">
+    <thead>
+    <tr>
+        <th>试卷名称</th>
+        <th>简介</th>
+        <th>创建时间</th>
+        <th>状态</th>
+        <th>操作</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for e in exams %}
+        <tr>
+            <td style="font-family: var(--mono); color: var(--accent-blue);">{{ e.title }}</td>
+            <td style="color: var(--text-muted);">{{ e.description }}</td>
+            <td style="font-family: var(--mono); font-size: 1rem; color: var(--text-muted);">{{ e.created_at.strftime('%Y-%m-%d %H:%M') if e.created_at else '' }}</td>
+            <td>
+                {% if e.id in completed_exam_ids %}
+                    <span style="font-family: var(--mono); font-size: 1rem; color: #00ff9d;">✔ 已完成</span>
+                {% else %}
+                    <span style="font-family: var(--mono); font-size: 1rem; color: var(--text-muted);">— 未作答</span>
+                {% endif %}
+            </td>
+            <td>
+                {% if e.id in completed_exam_ids %}
+                    <a href="{{ url_for('review_exam', exam_id=e.id) }}" class="btn btn-sm btn-outline-secondary">&gt; 查看解析</a>
+                {% else %}
+                    <a href="{{ url_for('take_exam', exam_id=e.id) }}" class="btn btn-sm btn-primary">&gt; 进入测试</a>
+                {% endif %}
+            </td>
+        </tr>
+    {% else %}
+        <tr><td colspan="5" class="text-center" style="color: var(--text-muted); font-family: var(--mono);">// 暂未配置试卷</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

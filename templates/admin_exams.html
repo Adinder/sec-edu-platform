@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>试卷管理</h2>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('admin_exam_new') }}" class="btn btn-success btn-sm">&gt; 新建试卷</a>
+        <a href="{{ url_for('admin_users') }}" class="btn btn-outline-secondary btn-sm">用户管理</a>
+        <a href="{{ url_for('admin_knowledge') }}" class="btn btn-outline-secondary btn-sm">知识库管理</a>
+    </div>
+</div>
+
+<div style="font-family: var(--mono); font-size: 0.72rem; color: var(--text-muted); letter-spacing: 0.08em; margin-bottom: 0.75rem;">
+    // 共 {{ exams|length }} 张试卷 · 点击「管理题目」进入该试卷的题目列表
+</div>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>试卷标题</th>
+            <th>简介</th>
+            <th style="text-align:center;">题目数</th>
+            <th>创建时间</th>
+            <th>操作</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for e, q_count in exams %}
+        <tr>
+            <td style="font-family: var(--mono); color: var(--accent-blue);">{{ e.title }}</td>
+            <td style="color: var(--text-muted); font-size: 0.85rem;">{{ e.description or '—' }}</td>
+            <td style="font-family: var(--mono); text-align:center; color: var(--accent-green);">{{ q_count }}</td>
+            <td style="font-family: var(--mono); font-size: 0.78rem; color: var(--text-muted);">
+                {{ e.created_at.strftime('%Y-%m-%d %H:%M') if e.created_at else '—' }}
+            </td>
+            <td style="white-space: nowrap;">
+                <a href="{{ url_for('admin_exam_questions', exam_id=e.id) }}" class="btn btn-sm btn-outline-primary">管理题目</a>
+                <a href="{{ url_for('admin_exam_edit', exam_id=e.id) }}" class="btn btn-sm btn-outline-secondary">编辑</a>
+                <form method="post" action="{{ url_for('admin_exam_delete', exam_id=e.id) }}" class="d-inline"
+                      onsubmit="return confirm('确认删除试卷「{{ e.title }}」？\n\n该试卷的所有题目关联、学生作答记录将一并删除，不可恢复！');">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">删除</button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="5" class="text-center" style="color: var(--text-muted); font-family: var(--mono);">// 暂无试卷</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="mb-4">知识学习</h2>
+
+<div class="row">
+    <!-- 左侧目录 -->
+    <div class="col-md-3">
+        <div style="font-family: var(--mono); font-size: 1rem; color: var(--text-muted); letter-spacing: 0.08em; margin-bottom: 1rem;">
+            // 章节目录
+        </div>
+        <div class="list-group mb-3" style="gap: 12px; display: flex; flex-direction: column;">
+            {% for unit in units %}
+                <a href="#unit-{{ unit.id }}" class="list-group-item list-group-item-action"
+                   style="border-radius: 4px; border: 1px solid var(--border-color); padding: 0.6rem 0.8rem;">
+                    <div style="display: flex; align-items: center; gap: 6px;">
+                        {% if progresses.get(unit.id) %}
+                            <span style="color: var(--accent-green); font-size: 0.7rem;">✔</span>
+                        {% else %}
+                            <span style="color: var(--border-color); font-size: 0.7rem;">○</span>
+                        {% endif %}
+                        <div>
+                            <div style="font-size: 1rem;">{{ unit.title }}</div>
+                            <div style="font-size: 1rem; color: var(--text-muted); font-family: var(--mono);">{{ unit.module }}</div>
+                        </div>
+                    </div>
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- 右侧内容 -->
+    <div class="col-md-9">
+        {% for unit in units %}
+            <div class="card mb-3" id="unit-{{ unit.id }}">
+                <div class="card-body">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem;">
+                        <div>
+                            <div class="card-title mb-1">{{ unit.title }}</div>
+                            <span class="badge bg-secondary">{{ unit.module }}</span>
+                        </div>
+                        {% if progresses.get(unit.id) %}
+                            <span class="badge bg-success">✔ 已完成</span>
+                        {% endif %}
+                    </div>
+                    <p style="font-size: 1rem; color: var(--text-muted); white-space: pre-line; line-height: 1.75; margin-bottom: 1rem;">{{ unit.content }}</p>
+                    <form method="post" action="{{ url_for('complete_knowledge', unit_id=unit.id) }}">
+                        <button type="submit" class="btn btn-success btn-sm"
+                                {% if progresses.get(unit.id) %}disabled{% endif %}>
+                            {% if progresses.get(unit.id) %}&gt; 已学完{% else %}&gt; 标记为已学{% endif %}
+                        </button>
+                    </form>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+    <!-- 回到顶部按钮 -->
+<button id="backToTop" onclick="window.scrollTo({top:0, behavior:'smooth'})"
+        style="display:none; position:fixed; bottom:2rem; right:2rem; z-index:999;
+               width:42px; height:42px; border-radius:6px;
+               background: transparent; border: 1px solid var(--accent-blue);
+               color: var(--accent-blue); font-family: var(--mono); font-size:1rem;
+               cursor:pointer; transition: all 0.2s;
+               box-shadow: 0 0 12px rgba(0,212,255,0.2);"
+        onmouseover="this.style.background='rgba(0,212,255,0.12)'; this.style.boxShadow='0 0 20px rgba(0,212,255,0.4)'"
+        onmouseout="this.style.background='transparent'; this.style.boxShadow='0 0 12px rgba(0,212,255,0.2)'">
+    ↑
+</button>
+
+<script>
+window.addEventListener('scroll', function() {
+    const btn = document.getElementById('backToTop');
+    btn.style.display = window.scrollY > 300 ? 'block' : 'none';
+});
+</script>
+{% endblock %}

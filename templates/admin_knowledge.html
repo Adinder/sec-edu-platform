@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>知识库管理</h2>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('admin_knowledge_new') }}" class="btn btn-success btn-sm">&gt; 新建知识单元</a>
+        <a href="{{ url_for('admin_users') }}" class="btn btn-outline-secondary btn-sm">用户管理</a>
+        <a href="{{ url_for('admin_exams') }}" class="btn btn-outline-secondary btn-sm">试卷管理</a>
+    </div>
+</div>
+
+<div style="font-family: var(--mono); font-size: 1rem; color: var(--text-muted); letter-spacing: 0.08em; margin-bottom: 1rem;">
+    // 共 {{ units|length }} 个知识单元 · 点击「编辑」修改内容，「删除」后不可恢复
+</div>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th style="width: 48px;">序号</th>
+            <th>标题</th>
+            <th>所属模块</th>
+            <th style="width: 80px; text-align:center;">排序</th>
+            <th>操作</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for unit in units %}
+        <tr>
+            <td style="font-family: var(--mono); color: var(--text-muted);">{{ unit.id }}</td>
+            <td style="color: var(--accent-blue); font-size: 0.9rem;">{{ unit.title }}</td>
+            <td>
+                <span class="badge bg-secondary">{{ unit.module }}</span>
+            </td>
+            <td style="font-family: var(--mono); text-align:center; color: var(--text-muted);">{{ unit.order }}</td>
+            <td style="white-space: nowrap;">
+                <a href="{{ url_for('admin_knowledge_edit', unit_id=unit.id) }}" class="btn btn-sm btn-outline-primary">编辑</a>
+                <form method="post" action="{{ url_for('admin_knowledge_delete', unit_id=unit.id) }}" class="d-inline"
+                      onsubmit="return confirm('确认删除「{{ unit.title }}」？\n\n该操作不可恢复，学生的相关学习进度也会一并删除。');">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">删除</button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="5" class="text-center" style="color: var(--text-muted); font-family: var(--mono);">// 暂无知识单元</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

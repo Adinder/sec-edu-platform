@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>{% if is_edit %}编辑试卷{% else %}新建试卷{% endif %}</h2>
+    <a href="{{ url_for('admin_exams') }}" class="btn btn-outline-secondary btn-sm">← 返回列表</a>
+</div>
+
+<div class="card" style="max-width: 680px;">
+    <div class="card-body">
+        <div class="card-title mb-4">// 填写试卷基本信息</div>
+        <form method="post">
+            <div class="mb-3">
+                <label class="form-label" style="font-family: var(--mono); font-size: 0.8rem; color: var(--text-muted);">// 试卷标题 *</label>
+                <input type="text" class="form-control" name="title" required maxlength="200"
+                       value="{{ exam.title if is_edit else '' }}"
+                       placeholder="例如：信息安全基础章节测验">
+            </div>
+            <div class="mb-4">
+                <label class="form-label" style="font-family: var(--mono); font-size: 0.8rem; color: var(--text-muted);">// 简介（可选）</label>
+                <textarea class="form-control" name="description" rows="3"
+                          placeholder="例如：针对基础知识章节的简短测验，用于自查学习效果。">{{ exam.description if is_edit else '' }}</textarea>
+            </div>
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-success">
+                    &gt; {% if is_edit %}保存修改{% else %}创建试卷{% endif %}
+                </button>
+                <a href="{{ url_for('admin_exams') }}" class="btn btn-outline-secondary">取消</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

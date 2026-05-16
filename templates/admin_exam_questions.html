@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <h2>题目管理</h2>
+    <a href="{{ url_for('admin_exams') }}" class="btn btn-outline-secondary btn-sm">← 返回试卷列表</a>
+</div>
+<div style="font-family: var(--mono); font-size: 0.78rem; color: var(--text-muted); margin-bottom: 1.5rem;">
+    // 试卷：<span style="color: var(--accent-blue);">{{ exam.title }}</span>
+    &nbsp;·&nbsp; 当前共 <span style="color: var(--accent-green);">{{ questions|length }}</span> 道题
+</div>
+
+<!-- 新增题目表单 -->
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="card-title mb-3">// 新增题目</div>
+        <form method="post" action="{{ url_for('admin_question_add', exam_id=exam.id) }}">
+
+            <div class="mb-3">
+                <label class="form-label" style="font-family: var(--mono); font-size: 0.8rem; color: var(--text-muted);">// 题干 *</label>
+                <textarea class="form-control" name="stem" rows="2" required maxlength="1000"
+                          placeholder="例如：以下哪种做法最容易导致密码被暴力破解？"></textarea>
+            </div>
+
+            <div class="row g-2 mb-3">
+                <div class="col-md-6">
+                    <label class="form-label" style="font-family: var(--mono); font-size: 0.8rem; color: var(--text-muted);">// 选项 A *</label>
+                    <input type="text" class="form-control" name="opt_a" required maxlength="200" placeholder="选项 A 的内容">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" style="font-family: var(--mono); font-size: 0.8rem; color: var(--text-muted);">// 选项 B *</label>
+                    <input type="text" class="form-control" name="opt_b" required maxlength="200" placeholder="选项 B 的内容">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" style="font-family: var(--mono); font-size: 0.8rem; color: var(--text-muted);">// 选项 C *</label>
+                    <input type="text" class="form-control" name="opt_c" required maxlength="200" placeholder="选项 C 的内容">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" style="font-family: var(--mono); font-size: 0.8rem; color: var(--text-muted);">// 选项 D *</label>
+                    <input type="text" class="form-control" name="opt_d" required maxlength="200" placeholder="选项 D 的内容">
+                </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-3">
+                    <label class="form-label" style="font-family: var(--mono); font-size: 0.8rem; color: var(--text-muted);">// 正确答案 *</label>
+                    <select class="form-select" name="correct_option" required>
+                        <option value="A">A</option>
+                        <option value="B">B</option>
+                        <option value="C">C</option>
+                        <option value="D">D</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" style="font-family: var(--mono); font-size: 0.8rem; color: var(--text-muted);">// 排序序号</label>
+                    <input type="number" class="form-control" name="order" min="0" max="999"
+                           value="{{ questions|length }}" placeholder="0">
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" style="font-family: var(--mono); font-size: 0.8rem; color: var(--text-muted);">// 解析（可选，答题后展示给学生）</label>
+                <textarea class="form-control" name="explanation" rows="2" maxlength="500"
+                          placeholder="例如：使用简单弱口令且在多处复用，极易被字典攻击命中。"></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-success btn-sm">&gt; 添加到试卷</button>
+        </form>
+    </div>
+</div>
+
+<!-- 当前题目列表 -->
+<div style="font-family: var(--mono); font-size: 0.72rem; color: var(--text-muted); letter-spacing: 0.08em; margin-bottom: 0.75rem;">
+    // 当前题目列表
+</div>
+
+{% if questions %}
+{% for item in questions %}
+{% set q = item.question %}
+{% set link = item.link %}
+<div class="card mb-3">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+            <div style="font-family: var(--mono); font-size: 0.7rem; color: var(--text-muted);">
+                Q{{ loop.index }} &nbsp;·&nbsp; 排序 {{ link.order }}
+            </div>
+            <form method="post" action="{{ url_for('admin_question_delete', exam_id=exam.id, question_id=q.id) }}" class="d-inline"
+                  onsubmit="return confirm('确认从该试卷中移除此题目？');">
+                <button type="submit" class="btn btn-sm btn-outline-danger">移除</button>
+            </form>
+        </div>
+
+        <p style="font-size: 0.9rem; margin-bottom: 0.6rem;">{{ q.stem }}</p>
+
+        <div style="font-family: var(--mono); font-size: 0.8rem;">
+            {% set opts = q.options_text.split('||') %}
+            {% set letters = ['A', 'B', 'C', 'D'] %}
+            {% for i in range(opts|length) %}
+            <div style="padding: 2px 0;
+                {% if letters[i] == q.correct_option %}color: #00ff9d;{% else %}color: var(--text-muted);{% endif %}">
+                <span style="color: var(--accent-blue);">{{ letters[i] }}.</span>
+                {{ opts[i].strip() }}
+                {% if letters[i] == q.correct_option %}
+                    <span style="font-size: 0.7rem; margin-left: 4px;">✔ 正确答案</span>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if q.explanation %}
+        <div style="margin-top: 0.5rem; font-size: 0.78rem; color: var(--text-muted); border-left: 2px solid var(--border-color); padding-left: 0.6rem;">
+            {{ q.explanation }}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endfor %}
+{% else %}
+<div class="card">
+    <div class="card-body text-center py-4">
+        <div style="font-family: var(--mono); font-size: 0.85rem; color: var(--text-muted);">// 该试卷暂无题目，请使用上方表单添加</div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

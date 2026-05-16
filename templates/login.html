@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-5 col-lg-4">
+        <div class="text-center mb-4">
+            <div style="font-family: var(--mono); font-size: 0.75rem; color: var(--accent-green); letter-spacing: 0.1em;">
+                ▶ SECURE LOGIN
+            </div>
+            <h2 class="mt-2" style="border: none; padding: 0;">用户登录</h2>
+        </div>
+        <div class="card">
+            <div class="card-body p-4">
+                <form method="post">
+                    <div class="mb-3">
+                        <label class="form-label">// 用户名</label>
+                        <input type="text" class="form-control" name="username" required autocomplete="username">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">// 密码</label>
+                        <input type="password" class="form-control" name="password" required autocomplete="current-password">
+                    </div>
+
+                    <!-- 修改后的验证码区域 -->
+                    <div class="mb-4">
+                        <label class="form-label">// 验证码</label>
+                        <div class="d-flex">
+                            <input
+                                type="text"
+                                class="form-control me-2"
+                                name="captcha"
+                                maxlength="4"
+                                placeholder="请输入验证码"
+                                required
+                                autocomplete="off"
+                                style="text-transform: uppercase;">
+
+                            <!-- 显示随机验证码 -->
+                            <div
+                                id="captcha-display"
+                                style="background: #f8f9fa; border: 1px solid #ced4da;
+                                       padding: 10px 16px; font-size: 22px; font-weight: bold;
+                                       letter-spacing: 5px; min-width: 130px; text-align: center;
+                                       cursor: pointer; user-select: none; border-radius: 4px;"
+                                onclick="refreshCaptcha()">
+                                {{ captcha_code }}
+                            </div>
+                        </div>
+                        <small class="text-muted">点击验证码可刷新</small>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 mb-3">&gt; 登录</button>
+                    <div class="text-center" style="font-size: 0.8rem; color: var(--text-muted);">
+                        还没有账号？<a href="{{ url_for('register') }}">去注册</a>
+                    </div>
+                </form>
+
+                <hr style="border-color: var(--border-color); margin: 1.2rem 0;">
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function refreshCaptcha() {
+    window.location.reload();
+}
+</script>
+
+{% endblock %}
